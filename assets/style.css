@@ -53,6 +53,11 @@ nav.top .wrap{
   color: var(--ink-soft);
   text-decoration: none;
 }
+.brand, .navlinks a{ white-space: nowrap; }
+@media (max-width: 480px){
+  nav.top .wrap, nav.top .article-wrap{ flex-wrap: wrap; gap: 12px 20px; }
+  .navlinks{ gap: 20px; }
+}
 .navlinks a:hover{ color: var(--ink); }
 .navlinks a[aria-current="page"]{ color: var(--ink); }
 

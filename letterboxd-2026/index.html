@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Letterboxd 2026 — Prabhu Mane</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23141413'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+  .page-head{ padding: 64px 0 32px; }
+  .page-head h1{ font-family: var(--sans); font-weight: 700; font-size: 36px; line-height: 1.15; letter-spacing: -0.01em; margin: 0 0 12px; }
+  .page-head p{ font-family: var(--serif); font-size: 21px; line-height: 1.5; color: var(--ink); margin: 0; }
+  .charts{ padding: 0 0 56px; font-family: var(--sans); color: var(--ink-soft); }
+  .bar{ display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; font-size: 13px; }
+  .key{ display: flex; align-items: center; gap: 7px; }
+  .key i{ width: 20px; border-top: 3px solid; }
+  .bar label{ display: flex; align-items: center; gap: 6px; }
+  .bar .right{ margin-left: auto; display: flex; flex-wrap: wrap; gap: 12px; }
+  .bar select{ font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 4px 6px; }
+  .charts h2{ font-size: 14px; font-weight: 700; color: var(--ink); margin: 28px 0 8px; }
+  .plot{ position: relative; height: 150px; }
+  .plot.tall{ height: 280px; }
+  .note{ font-size: 13px; line-height: 1.6; color: var(--ink-soft); margin: 28px 0 0; }
+  .note a{ color: inherit; }
+  .bar button{ font: inherit; color: var(--ink); background: none; border: 1px solid var(--line); border-radius: 4px; padding: 4px 10px; cursor: pointer; }
+  .bar button:hover{ border-color: var(--ink-faint); }
+  .charts h2 span{ font-weight: 400; color: var(--ink-soft); margin-left: 6px; }
+  #wash{ position: fixed; inset: 0; overflow: hidden; pointer-events: none; mix-blend-mode: multiply; z-index: 5; }
+  #wash i{ position: absolute; width: 1500px; height: 1500px; margin: -750px 0 0 -750px; border-radius: 50%; opacity: 0; }
+  html{ overflow-x: hidden; }
+  body{ overflow-x: clip; }
+  #pause{ position: absolute; top: -30px; right: 0; z-index: 6; font: 12px var(--sans); color: var(--ink-soft); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 3px 9px; cursor: pointer; }
+  .bulb{ position: absolute; width: 0; height: 0; z-index: 4; pointer-events: none; color: var(--c); }
+  .bulb .glow{ position: absolute; width: 90px; height: 90px; margin: -45px; border-radius: 50%; background: radial-gradient(closest-side, currentColor, transparent); opacity: .3; }
+  .bulb .core{ position: absolute; width: 12px; height: 12px; margin: -6px; border-radius: 50%; background: currentColor; border: 2px solid var(--bg); }
+  .bulb .ring{ position: absolute; border: 1.5px solid currentColor; border-radius: 50%; opacity: 0; }
+  .bulb b{ position: absolute; font: 700 13px/1 var(--sans); white-space: nowrap; opacity: 0; text-shadow: 0 0 3px var(--bg), 0 0 3px var(--bg), 0 0 5px var(--bg); }
+  .sr{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (max-width: 480px){ .bar .right{ margin-left: 0; } .page-head{ padding-top: 44px; } }
+</style>
+</head>
+<body>
+
+<nav class="top">
+  <div class="wrap">
+    <a class="brand" href="/">Prabhu Mane</a>
+    <div class="navlinks">
+      <a href="/#">Projects</a>
+      <a href="/blogs/">Blogs</a>
+      <a href="/letterboxd-2026/" aria-current="page">Letterboxd 2026</a>
+    </div>
+  </div>
+</nav>
+<hr class="rule">
+
+<main class="wrap">
+
+  <section class="page-head">
+    <h1>Letterboxd 2026</h1>
+    <p>fuck you pradeep lolabhattu, Im coming for you</p>
+  </section>
+
+  <section class="charts">
+    <div class="bar">
+      <span class="key"><i style="border-color:#257de0"></i><span id="n0">Prabhu, 258</span></span>
+      <span class="key"><i style="border-color:#f47230;border-top-style:dashed"></i><span id="n1">Pradeep, 266</span></span>
+      <span class="right">
+        <label>Count <select id="which"><option value="0">All entries</option><option value="1">Unique films</option></select></label>
+        <label>Show <select id="month"><option value="-1">Full year</option></select></label>
+        <button type="button" id="replay">Replay</button>
+      </span>
+    </div>
+    <h2>Running total<span id="date"></span></h2>
+    <div class="plot tall"><canvas id="c2" role="img"></canvas><button type="button" id="pause" hidden>Pause</button><div id="bulb" class="bulb" aria-hidden="true" hidden></div></div>
+    <h2>Films per day: Prabhu</h2>
+    <div class="plot"><canvas id="c0" role="img"></canvas></div>
+    <h2>Films per day: Pradeep</h2>
+    <div class="plot"><canvas id="c1" role="img"></canvas></div>
+    <p class="note">Diary entries from 1 January to 22 December 2026, from <a href="https://letterboxd.com/prabhumane93/diary/for/2026/">Prabhu's</a> and <a href="https://letterboxd.com/pra_d_eep/diary/for/2026/">Pradeep's</a> Letterboxd. Unique films counts each title once, on the day it was first logged this year.</p>
+    <p class="sr" id="say" aria-live="polite"></p>
+  </section>
+
+</main>
+<div id="wash" aria-hidden="true"></div>
+
+<footer>
+  <div class="wrap">
+    <p>&copy; 2026 Prabhu Mane</p>
+  </div>
+</footer>
+
+<script src="/assets/chart.umd.js"></script>
+<script>
+// One digit per day, starting 1 Jan 2026: [Prabhu, Pradeep]. Append digits to extend.
+const ALL = ['22221200013110011000001011002012241010000010110020000030010100010004103434011142212122111010001220012000222011010000001010000002010102101100000101111100111000000101020101100111002102011211010011010102000000012001010000110011001001000111000011001001000000100100111011101000005110102110001210110011020010010120210211100111300021200101200110100300100114333222', '00001000102000020001112001111011001010100011200010000011100111000021002334021020200100110001121002111000001011000111001120000010021201002112200100210100100100000222203000101000011100002201000002120002011200122001021110000100100020002112211330311101200021200211212241013210102221200012131102101010301000041000001121000000110101050101200000120301101020023010'].map(s => [...s].map(Number));
+const UNIQUE = ['22221100013110011000001001002012241010000010110020000030010100010004103434011142212122111010001220012000222011010000001010000002010102101100000101111100111000000101020101100111002102010211010011010101000000012001000000110011001001000111000011001001000000100100101011101000005110102110000210110011020010010010110111100111300021100101200110100300100104333222', '00001000102000020001112000011011001010100011200010000011100111000021002334021020200000010001121002111000001011000111001110000010021201002112100100210100100100000222203000100000011100002200000002110001010100022001001100000100000020002112211330311101200021200211212241013210102221200010031102101010201000041000001121000000000101050101200000120301101000022010'].map(s => [...s].map(Number));
+
+const names = ['Prabhu', 'Pradeep'], colors = ['#257de0', '#f47230'];
+const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const $ = id => document.getElementById(id);
+const day = i => new Date(Date.UTC(2026, 0, 1 + i));
+const label = i => day(i).getUTCDate() + ' ' + months[day(i).getUTCMonth()];
+const totals = sets => sets.map(d => { let t = 0; return d.map(v => t += v); });
+const N = ALL[0].length;
+let daily = ALL, cum = totals(ALL), idx = [];
+months.forEach((m, i) => { if (i <= day(N - 1).getUTCMonth()) $('month').add(new Option(m, i)); });
+
+// ---- Animation settings ----
+const RUN = 9000;    // ms for the lines to travel the whole year
+const HOLD = 1100;   // ms the lines pause at each overtake
+const EVERY = 1000;  // ms between waves from the glowing node
+const TRAVEL = 3600; // ms each wave takes to spread and fade
+const GREEN = '#008a17', RED = '#d92f30';
+const SHOUTS = {
+  start: ['prabhu leads', 'fuck u pradeep'],                                         // 1 January
+  // green, Prabhu leading
+  ahead: ['i have won', 'fuck u pradeep', 'suck my dick', 'tondat je maaza',
+    'nunnubai nannale', 'aaya kya maaja?', 'chi chi chi chi'],
+  // red, Pradeep leading
+  behind: ['im coming for you', 'fuck u pradeep', 'suck my dick', 'tondat je maaza',
+    'ni amma denga', 'aau kya', 'its on', 'tu toh gaya beta'],
+};
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+let head = N - 1;      // how far the lines have got, in days
+let crossings = [], fired = 0, frame = 0;
+const full = () => idx.length === N;
+const shouts = k => SHOUTS[k.start && head < N - 1 ? 'start' : k.me ? 'ahead' : 'behind'];
+const latest = () => crossings[crossings.length - 1];
+
+// Who leads first, then every day the lead changes hands (ties don't count).
+function findCrossings() {
+  const out = []; let leader = null;
+  for (let i = 0; i < N; i++) {
+    const d = Math.sign(cum[0][i] - cum[1][i]);
+    if (!d) continue;
+    if (d !== leader) out.push({ i, y: leader === null ? cum[d > 0 ? 0 : 1][i] : (cum[0][i] + cum[1][i]) / 2, me: d > 0, start: leader === null });
+    leader = d;
+  }
+  return out;
+}
+const at = (c, i, y) => [c.scales.x.getPixelForValue(i), c.scales.y.getPixelForValue(y)];
+const reveal = {
+  id: 'reveal',
+  beforeDatasetsDraw(c) {
+    const g = c.ctx, a = c.chartArea;
+    if (c.canvas.id === 'c2' && full()) for (const k of crossings) if (head >= k.i) {
+      const [x, y] = at(c, k.i, k.y), glow = g.createRadialGradient(x, y, 0, x, y, 28), col = k.me ? '0,138,23' : '217,47,48';
+      glow.addColorStop(0, `rgba(${col},.34)`); glow.addColorStop(1, `rgba(${col},0)`);
+      g.fillStyle = glow; g.fillRect(x - 28, y - 28, 56, 56);
+    }
+    g.save(); g.beginPath();
+    g.rect(a.left - 4, a.top - 4, (full() && head < N - 1 ? c.scales.x.getPixelForValue(0) + (c.scales.x.getPixelForValue(N - 1) - c.scales.x.getPixelForValue(0)) * head / (N - 1) : a.right + 4) - a.left + 4, a.height + 8);
+    g.clip();
+  },
+  afterDatasetsDraw(c) {
+    const g = c.ctx; g.restore();
+    if (c.canvas.id !== 'c2' || !full()) return;
+    g.save();
+    if (head < N - 1) [0, 1].forEach(s => {
+      const i = Math.floor(head), v = cum[s][i] + (cum[s][Math.min(i + 1, N - 1)] - cum[s][i]) * (head - i);
+      const [x, y] = at(c, 0, v), x1 = c.scales.x.getPixelForValue(N - 1);
+      g.beginPath(); g.arc(x + (x1 - x) * head / (N - 1), y, 5, 0, 7); g.fillStyle = colors[s]; g.fill();
+      g.lineWidth = 2; g.strokeStyle = '#faf9f5'; g.stroke();
+    });
+    g.font = '12px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif'; g.textAlign = 'right'; g.textBaseline = 'top';
+    crossings.forEach((k, n) => { // label each overtake in the empty space under the lines
+      if (head < k.i) return;
+      const [x, y] = at(c, k.i, k.y);
+      if (k.start) { // the first lead is labelled above the lines
+        const ty = y - (c.width < 480 ? 130 : 64);
+        g.strokeStyle = '#8a8983'; g.lineWidth = 1; g.setLineDash([2, 3]);
+        g.beginPath(); g.moveTo(x, y - 8); g.lineTo(x, ty + 16); g.stroke(); g.setLineDash([]);
+        g.textAlign = 'left'; g.fillStyle = '#5f5e5b'; g.fillText((k.me ? 'Prabhu' : 'Pradeep') + ' leads, ' + label(k.i), x, ty); g.textAlign = 'right';
+        return;
+      }
+      const text = (k.me ? 'Prabhu' : 'Pradeep') + (c.width < 480 ? ' leads, ' : ' takes the lead, ') + label(k.i);
+      const ty = c.chartArea.bottom - 22 * (crossings.length - n) - 4;
+      g.strokeStyle = '#8a8983'; g.lineWidth = 1; g.setLineDash([2, 3]);
+      g.beginPath(); g.moveTo(x, y + 8); g.lineTo(x, ty - 3); g.stroke(); g.setLineDash([]);
+      const tx = Math.min(c.chartArea.right - (k === crossings[crossings.length - 1] ? 0 : 12), x + g.measureText(text).width / 2);
+      g.fillStyle = '#faf9f5'; g.fillRect(tx - g.measureText(text).width - 3, ty - 2, g.measureText(text).width + 6, 17);
+      g.fillStyle = '#5f5e5b'; g.fillText(text, tx, ty);
+    });
+    g.restore();
+  }
+};
+
+// The glowing node at the end: waves of words that ride outwards on a ring and fade.
+let timer = 0, bag = [], paused = false;
+function placeBulb() { // on the last overtake if it's near the end, otherwise at the end of the leader's line
+  const k = crossings[crossings.length - 1];
+  const spot = N - 1 - k.i <= 14 ? k : { i: N - 1, y: cum[k.me ? 0 : 1][N - 1] };
+  moveTo($('bulb'), spot, k.me);
+}
+function moveTo(el, spot, me) {
+  const [x, y] = at(charts[2], spot.i, spot.y);
+  el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.setProperty('--c', me ? GREEN : RED);
+}
+function burst(k) { // one wave from an overtake while the lines are still moving
+  bag = [];
+  const el = document.createElement('div'); el.className = 'bulb burst';
+  $('bulb').after(el); moveTo(el, k, k.me); emit(el, false);
+  setTimeout(() => el.remove(), TRAVEL);
+}
+function nextShout() { // shuffled, so every phrase gets its turn
+  if (!bag.length) bag = [...shouts(head < N - 1 ? crossings[fired - 1] : latest())].sort(() => Math.random() - .5);
+  return bag.pop();
+}
+function emit(bulb, still) {
+  const box = bulb.getBoundingClientRect(), reach = Math.min(300, innerWidth * .62), used = [];
+  const add = (tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; bulb.append(e); return e; };
+  const go = (e, frames) => { const a = e.animate(frames, { duration: TRAVEL, easing: 'cubic-bezier(.15,.55,.45,1)', fill: 'both' });
+    if (still) { a.pause(); a.currentTime = TRAVEL * .3; } else a.onfinish = () => e.remove(); };
+  const ring = add('i', 'ring'); ring.style.cssText = `width:${reach * 2}px;height:${reach * 2}px;margin:-${reach}px`;
+  go(ring, [{ transform: 'scale(.02)', opacity: .55 }, { transform: 'scale(1)', opacity: 0 }]);
+  for (let n = 0; n < (still ? 4 : 2); n++) {
+    const e = add('b'); e.textContent = nextShout();
+    const w = e.offsetWidth / 2 + 6, h = e.offsetHeight / 2;
+    let ang, ok = false;
+    for (let t = 0; t < 80 && !ok; t++) { // random direction that stays on screen and clear of the other word
+      ang = Math.random() * Math.PI * 2;
+      const x = box.left + Math.cos(ang) * reach * .8;
+      ok = x - w > 0 && x + w < document.documentElement.clientWidth && used.every(u => Math.abs(Math.sin(u) - Math.sin(ang)) > .3);
+    }
+    if (!ok) { e.remove(); continue; }
+    used.push(ang);
+    const pos = k => `translate(${Math.cos(ang) * reach * k - w + 6}px, ${Math.sin(ang) * reach * k - h}px)`;
+    go(e, [{ transform: pos(.06) + ' scale(.5)', opacity: 0 }, { transform: pos(.25) + ' scale(1)', opacity: 1, offset: .22 },
+      { transform: pos(.62) + ' scale(1)', opacity: .9, offset: .6 }, { transform: pos(1) + ' scale(1)', opacity: 0 }]);
+  }
+  const glow = bulb.querySelector('.glow');
+  if (glow && !still) glow.animate([{ transform: 'scale(1)', opacity: .3 }, { transform: 'scale(1.35)', opacity: .8, offset: .15 }, { transform: 'scale(1)', opacity: .3 }], { duration: EVERY });
+}
+function bulbOff(keep) { clearTimeout(timer); $('bulb').hidden = true; $('bulb').replaceChildren(); if (!keep) document.querySelectorAll('.burst').forEach(e => e.remove()); $('pause').hidden = true; }
+function bulbOn() {
+  bulbOff(true); bag = []; paused = false; $('pause').textContent = 'Pause';
+  $('bulb').innerHTML = '<i class="glow"></i><i class="core"></i>'; $('bulb').hidden = false; placeBulb();
+  if (calm.matches) return emit($('bulb'), true);
+  $('pause').hidden = false;
+  const loop = () => {
+    const b = $('bulb').getBoundingClientRect();
+    if (!paused && !document.hidden && b.top > -200 && b.top < innerHeight + 200) emit($('bulb'), false);
+    timer = setTimeout(loop, EVERY * (.75 + Math.random() * .5));
+  };
+  loop();
+}
+$('pause').addEventListener('click', () => { paused = !paused; $('pause').textContent = paused ? 'Resume' : 'Pause'; });
+addEventListener('resize', () => { if (!$('bulb').hidden) placeBulb(); });
+
+// A soft wash of colour spreading over the page from the overtake.
+function wash(k) {
+  const c = charts[2], box = c.canvas.getBoundingClientRect(), [x, y] = at(c, k.i, k.y), el = document.createElement('i'), col = k.me ? '0,170,60' : '235,50,50';
+  el.style.left = box.left + x + 'px'; el.style.top = box.top + y + 'px';
+  el.style.background = `radial-gradient(closest-side, rgba(${col},.75), rgba(${col},.4) 35%, rgba(${col},.12) 70%, rgba(${col},0))`;
+  $('wash').append(el);
+  el.animate([{ transform: 'scale(.02)', opacity: 0 }, { transform: 'scale(.3)', opacity: .85, offset: .2 }, { transform: 'scale(1)', opacity: 0 }],
+    { duration: 2600, easing: 'cubic-bezier(.2,.6,.3,1)' }).onfinish = () => el.remove();
+}
+function readout() {
+  const i = full() ? Math.floor(head) : N - 1;
+  names.forEach((n, s) => $('n' + s).textContent = n + ', ' + cum[s][i]);
+  $('date').textContent = full() && head < N - 1 ? label(i) : '';
+}
+function finish() { head = N - 1; readout(); charts.forEach(c => c.draw()); if (full()) { $('say').textContent = shouts(latest())[0]; bulbOn(); } }
+function play() {
+  cancelAnimationFrame(frame); bulbOff(); bag = []; $('wash').replaceChildren(); $('say').textContent = '';
+  crossings = findCrossings(); fired = 0;
+  $('replay').hidden = !full() || calm.matches;
+  if (!full() || calm.matches) return finish();
+  head = 0;
+  let last = performance.now(), hold = 350;
+  const tick = now => {
+    const dt = Math.min(50, Math.max(0, now - last)); last = now;
+    if (hold > 0) hold -= dt;
+    else if (head < N - 1) {
+      head = Math.min(N - 1, head + dt / RUN * (N - 1));
+      const k = crossings[fired];
+      if (k && head >= k.i) { head = k.i; fired++; hold = HOLD; wash(k); burst(k); }
+    } else return finish();
+    readout(); charts.forEach(c => c.draw());
+    frame = requestAnimationFrame(tick);
+  };
+  frame = requestAnimationFrame(tick);
+}
+
+const line = (s, total) => ({ label: names[s], data: [], borderColor: colors[s], backgroundColor: colors[s],
+  borderWidth: total ? 2 : 1.5, borderDash: total && s ? [12, 5] : [], pointRadius: 0, pointHoverRadius: 4, borderJoinStyle: 'round' });
+const make = (id, sets, total) => new Chart($(id), { type: 'line', plugins: [reveal], data: { labels: [], datasets: sets }, options: {
+  responsive: true, maintainAspectRatio: false, layout: { padding: { right: 28, top: total ? 24 : 4 } }, animation: false, interaction: { mode: 'index', intersect: false },
+  plugins: { legend: { display: false }, tooltip: { displayColors: false } },
+  scales: {
+    x: { grid: { display: false }, border: { color: '#c9c7be' }, ticks: { color: '#5f5e5b', autoSkip: false, maxRotation: 0,
+      callback(v) { const d = day(idx[v]), n = d.getUTCDate();
+        return idx.length > 40 ? (n === 1 && (this.chart.width > 480 || d.getUTCMonth() % 2 === 0) ? months[d.getUTCMonth()] : null) : ((n - 1) % 5 === 0 ? n : null); } } },
+    y: { beginAtZero: true, max: total ? undefined : 5, afterFit(a) { a.width = 36; }, grid: { color: '#e4e2da' }, border: { display: false },
+      ticks: { color: '#5f5e5b', precision: 0, stepSize: total ? undefined : 1, maxTicksLimit: 6 } } } } });
+const charts = [make('c0', [line(0)], false), make('c1', [line(1)], false), make('c2', [line(0, true), line(1, true)], true)];
+
+function draw() {
+  const m = +$('month').value, unique = $('which').value === '1';
+  daily = unique ? UNIQUE : ALL; cum = totals(daily);
+  idx = [...Array(N).keys()].filter(i => m < 0 || day(i).getUTCMonth() === m);
+  const last = idx[idx.length - 1], kind = unique ? 'unique films' : 'entries';
+  charts.forEach((c, j) => {
+    c.data.labels = idx.map(label);
+    c.data.datasets.forEach((d, s) => d.data = idx.map(i => j < 2 ? daily[j][i] : cum[s][i]));
+    if (j === 2) c.options.scales.y.beginAtZero = m < 0;
+    c.update();
+    c.canvas.setAttribute('aria-label', j < 2
+      ? `Line chart of ${kind} per day for ${names[j]}, ${label(idx[0])} to ${label(last)}, highest ${Math.max(...idx.map(i => daily[j][i]))}`
+      : `Line chart of running totals of ${kind} by ${label(last)}: ` + names.map((n, s) => n + ' ' + cum[s][last]).join(', '));
+  });
+  play();
+}
+$('month').addEventListener('change', draw);
+$('which').addEventListener('change', draw);
+$('replay').addEventListener('click', play);
+draw();
+</script>
+
+</body>
+</html>
